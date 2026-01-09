@@ -1,0 +1,8 @@
+{
+  "name": "Rajarajan - International Law Practitioner",
+  "description": "A professional legal portfolio and blog for Rajarajan, showcasing expertise in domestic trial court practice and specializing in International Law (LLM). Features an AI-powered legal insight assistant.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

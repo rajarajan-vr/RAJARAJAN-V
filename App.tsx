@@ -100,7 +100,7 @@ const Home: React.FC = () => (
           <a href="#/blog" className="text-slate-900 font-bold border-b-2 border-slate-900 pb-1 hover:text-slate-500 hover:border-slate-500 transition-all">View All Posts</a>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {MOCK_BLOGS.map(blog => (
+          {MOCK_BLOGS.slice(0, 3).map(blog => (
             <div key={blog.id} className="group cursor-pointer">
               <div className="aspect-[16/10] bg-slate-100 rounded-lg mb-6 overflow-hidden">
                  <img src={`https://picsum.photos/seed/${blog.id}/800/500`} alt={blog.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -154,6 +154,9 @@ const About: React.FC = () => (
 
 const Blog: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const postsPerPage = 6; // Changed to 6 for better grid layout (2x3 or 3x2)
   
   const filteredBlogs = MOCK_BLOGS.filter(blog => 
     blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -161,8 +164,45 @@ const Blog: React.FC = () => {
     blog.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Pagination logic
+  const totalPages = Math.ceil(filteredBlogs.length / postsPerPage);
+  const indexOfLastPost = currentPage * postsPerPage;
+  const indexOfFirstPost = indexOfLastPost - postsPerPage;
+  const currentPosts = filteredBlogs.slice(indexOfFirstPost, indexOfLastPost);
+
+  // Reset page when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  // Handle scroll to show/hide 'Scroll to Top' button
+  useEffect(() => {
+    const toggleVisibility = () => {
+      if (window.pageYOffset > 400) {
+        setShowScrollTop(true);
+      } else {
+        setShowScrollTop(false);
+      }
+    };
+
+    window.addEventListener('scroll', toggleVisibility);
+    return () => window.removeEventListener('scroll', toggleVisibility);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
+
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className="max-w-5xl mx-auto px-4 py-20">
+    <div className="max-w-7xl mx-auto px-4 py-20 relative">
       <div className="mb-16 text-center">
         <h1 className="text-5xl font-bold mb-4">Legal Ledger</h1>
         <p className="text-slate-500 mb-10">A collection of notes, observations, and research in law.</p>
@@ -190,31 +230,117 @@ const Blog: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-12">
-        {filteredBlogs.length > 0 ? (
-          filteredBlogs.map(blog => (
-            <article key={blog.id} className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-slate-100 last:border-0 group animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="md:col-span-1">
-                <p className="text-sm text-slate-400 font-medium">{blog.date}</p>
-                <p className="text-xs font-bold text-slate-900 uppercase tracking-widest mt-1">{blog.category}</p>
-              </div>
-              <div className="md:col-span-3 space-y-4">
-                <h2 className="text-3xl font-bold group-hover:text-slate-600 transition-colors">{blog.title}</h2>
-                <p className="text-slate-600 leading-relaxed">{blog.excerpt}</p>
-                <button className="text-sm font-bold text-slate-900 flex items-center space-x-2 group-hover:translate-x-1 transition-transform">
-                  <span>Read Full Article</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      <div>
+        {currentPosts.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+              {currentPosts.map(blog => (
+                <div 
+                  key={blog.id} 
+                  className="bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-500 group flex flex-col h-full animate-in fade-in slide-in-from-bottom-6"
+                >
+                  <div className="aspect-[16/10] overflow-hidden relative">
+                    <img 
+                      src={`https://picsum.photos/seed/${blog.id}/800/500`} 
+                      alt={blog.title} 
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                    />
+                    <div className="absolute top-4 left-4">
+                      <span className="bg-slate-900/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full">
+                        {blog.category}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-8 flex flex-col flex-grow">
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                      {blog.date}
+                    </div>
+                    <h2 className="text-2xl font-bold mb-4 group-hover:text-slate-600 transition-colors leading-snug">
+                      {blog.title}
+                    </h2>
+                    <p className="text-slate-500 text-sm line-clamp-3 leading-relaxed mb-8 flex-grow">
+                      {blog.excerpt}
+                    </p>
+                    <button className="flex items-center space-x-3 text-xs font-bold uppercase tracking-widest text-slate-900 group/btn mt-auto">
+                      <span className="border-b-2 border-slate-900 pb-0.5">Read Full Article</span>
+                      <div className="bg-slate-100 p-2 rounded-full group-hover/btn:bg-slate-900 group-hover/btn:text-white transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-16 mt-16 border-t border-slate-100">
+                <button
+                  onClick={() => paginate(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="flex items-center space-x-3 text-sm font-bold text-slate-900 disabled:text-slate-200 disabled:cursor-not-allowed group transition-colors"
+                >
+                  <div className="p-2 rounded-full border border-slate-200 group-enabled:hover:bg-slate-900 group-enabled:hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                  </div>
+                  <span>Previous</span>
+                </button>
+                
+                <div className="hidden sm:flex items-center space-x-2">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                    <button
+                      key={pageNum}
+                      onClick={() => paginate(pageNum)}
+                      className={`w-10 h-10 rounded-full text-xs font-bold transition-all ${
+                        currentPage === pageNum 
+                          ? 'bg-slate-900 text-white shadow-lg' 
+                          : 'text-slate-400 hover:bg-slate-100 hover:text-slate-900'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => paginate(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="flex items-center space-x-3 text-sm font-bold text-slate-900 disabled:text-slate-200 disabled:cursor-not-allowed group transition-colors"
+                >
+                  <span>Next</span>
+                  <div className="p-2 rounded-full border border-slate-200 group-enabled:hover:bg-slate-900 group-enabled:hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </div>
                 </button>
               </div>
-            </article>
-          ))
+            )}
+          </>
         ) : (
-          <div className="text-center py-20 text-slate-400">
-            <p className="text-xl">No articles found matching "{searchQuery}"</p>
-            <button onClick={() => setSearchQuery('')} className="mt-4 text-slate-900 underline font-bold">Clear search</button>
+          <div className="text-center py-20 text-slate-400 bg-white rounded-3xl border border-dashed border-slate-200">
+            <div className="mb-4 text-slate-200 flex justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+            </div>
+            <p className="text-xl font-light">No articles found matching "{searchQuery}"</p>
+            <button onClick={() => setSearchQuery('')} className="mt-6 bg-slate-900 text-white px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest shadow-md hover:shadow-lg transition-all">
+              Reset Search
+            </button>
           </div>
         )}
       </div>
+
+      {/* Scroll to Top Button */}
+      <button
+        onClick={scrollToTop}
+        className={`fixed bottom-8 right-8 p-4 rounded-full bg-slate-900 text-white shadow-2xl transition-all duration-500 transform hover:scale-110 active:scale-95 z-[60] ${
+          showScrollTop ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'
+        }`}
+        aria-label="Scroll to top"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m18 15-6-6-6 6"/>
+        </svg>
+      </button>
     </div>
   );
 };

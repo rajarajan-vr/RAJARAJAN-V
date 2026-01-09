@@ -33,6 +33,70 @@ export const MOCK_BLOGS = [
     date: 'Jan 20, 2024',
     category: 'International Law',
     content: 'International law content...'
+  },
+  {
+    id: '4',
+    title: 'Public International Law vs. National Sovereignty',
+    excerpt: 'A deep dive into the delicate balance between international obligations and local statutes.',
+    date: 'Feb 15, 2024',
+    category: 'Public Law',
+    content: 'Content about sovereignty...'
+  },
+  {
+    id: '5',
+    title: 'Understanding Civil Procedure: A Practical Guide',
+    excerpt: 'Key takeaways from 12 months in the trial courts managing complex civil litigation.',
+    date: 'Mar 02, 2024',
+    category: 'Civil Law',
+    content: 'Civil procedure content...'
+  },
+  {
+    id: '6',
+    title: 'Criminal Justice Reforms: A Global Perspective',
+    excerpt: 'Comparing domestic criminal trial procedures with international human rights standards.',
+    date: 'Apr 10, 2024',
+    category: 'Criminal Law',
+    content: 'Criminal reform content...'
+  },
+  {
+    id: '7',
+    title: 'The Role of Treaties in Domestic Courts',
+    excerpt: 'How international treaties are interpreted and applied within the domestic judicial framework.',
+    date: 'May 18, 2024',
+    category: 'International Law',
+    content: 'Treaty interpretation content...'
+  },
+  {
+    id: '8',
+    title: 'Mediation and Arbitration in Cross-Border Disputes',
+    excerpt: 'Analyzing the rise of ADR in private international law scenarios.',
+    date: 'Jun 22, 2024',
+    category: 'International Law',
+    content: 'ADR content...'
+  },
+  {
+    id: '9',
+    title: 'Navigating Jurisdiction in Cyberspace',
+    excerpt: 'Legal challenges in determining forum for internet-based criminal activities.',
+    date: 'Jul 05, 2024',
+    category: 'Procedural Law',
+    content: 'Cyber jurisdiction content...'
+  },
+  {
+    id: '10',
+    title: 'Ethics in the Trial Court: A Young Advocate\'s View',
+    excerpt: 'Maintaining professional integrity in the high-pressure environment of trial practice.',
+    date: 'Aug 14, 2024',
+    category: 'Ethics',
+    content: 'Legal ethics content...'
+  },
+  {
+    id: '11',
+    title: 'Advanced LLM Research: Methodology and Impact',
+    excerpt: 'Insights into the academic rigor of International Law studies and its practical applications.',
+    date: 'Sep 30, 2024',
+    category: 'Career',
+    content: 'Research methodology content...'
   }
 ];
 
